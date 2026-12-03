@@ -5,7 +5,8 @@ import { fmtDate, gmapsSearchUrl, parseYmd } from "../lib/format";
 import { useConfirm, useToast } from "../components/ui";
 import { getPhoto, putPhoto } from "../lib/db";
 import { fmtDateTime } from "../lib/format";
-import { fetchShared, getToken, mergeShared, publishShared, setToken, REPO } from "../lib/share";
+import { getPass, getToken, publishShared, setPass, setToken, REPO } from "../lib/share";
+import { syncNow, type SyncResult } from "../components/SharedSync";
 import { useRef, useState } from "react";
 
 export function Info({ onClose }: { onClose: () => void }) {
@@ -315,39 +316,41 @@ function FamilyShare() {
   const toast = useToast();
   const { confirm, dialog } = useConfirm();
   const [token, setTok] = useState(getToken);
+  const [pass, setPw] = useState(getPass);
   const [tokenInput, setTokenInput] = useState("");
-  const [busy, setBusy] = useState<"" | "check" | "send">("");
+  const [passInput, setPassInput] = useState("");
+  const [busy, setBusy] = useState("");
   const v = state.sharedVersion;
+  const latest = useRef(state);
+  latest.current = state;
 
   const check = async () => {
-    setBusy("check");
-    try {
-      const f = await fetchShared();
-      if (!f) toast("아직 공유된 일정이 없어요");
-      else if (f.version <= (v ?? 0)) toast("이미 최신 일정이에요");
-      else {
-        update((d) => void Object.assign(d, mergeShared(d, f)));
-        toast("최신 일정으로 업데이트했어요", "positive");
-      }
-    } catch {
-      toast("업데이트를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.", "critical");
-    } finally {
-      setBusy("");
-    }
+    setBusy("확인 중…");
+    const r = await syncNow(() => latest.current, update);
+    setBusy("");
+    const msg: Record<SyncResult, string> = {
+      none: "아직 공유된 일정이 없어요",
+      latest: r.photos ? `공유 사진 ${r.photos}장을 받았어요` : "이미 최신 일정이에요",
+      updated: "최신 일정으로 업데이트했어요",
+      nopass: "가족 비밀번호를 먼저 저장해 주세요",
+      wrongpass: "가족 비밀번호가 맞지 않아요",
+      error: "업데이트를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.",
+    };
+    toast(msg[r.result], r.result === "updated" ? "positive" : r.result === "wrongpass" || r.result === "error" ? "critical" : undefined);
   };
 
   const send = async () => {
     if (
       !(await confirm(
         "가족에게 업데이트를 보낼까요?",
-        "지금 이 기기의 일정, 항공, 숙소, 경비가 가족 폰에 반영돼요. 1~2분 뒤 가족이 앱을 열면 받아져요. 예약번호, 연락처, 사진은 보내지 않아요. 메모는 공개 레포에 올라가니 민감한 내용은 적지 마세요.",
+        "이 기기의 일정, 메모, 사진, 항공, 숙소(예약번호, 연락처 포함), 경비를 가족 비밀번호로 암호화해서 보내요. 1~2분 뒤 가족이 앱을 열면 받아져요.",
         "보내기",
       ))
     )
       return;
-    setBusy("send");
+    setBusy("준비 중…");
     try {
-      const f = await publishShared(state, token);
+      const f = await publishShared(latest.current, token, pass, setBusy);
       update((d) => {
         d.sharedVersion = f.version;
         d.sharedExpenseIds = f.data.expenses.map((e) => e.id);
@@ -364,31 +367,52 @@ function FamilyShare() {
     <section className="panel">
       <h2>가족 공유</h2>
       <p className="muted">
-        앱을 열 때마다 최신 공유 일정을 자동으로 받아요. 체크리스트, 사진, 이 폰에서 등록한 지출은 그대로 남아요.
+        앱을 열 때마다 eva가 보낸 최신 일정을 자동으로 받아요. 사람별 체크리스트와 이 폰에서 등록한 지출, 사진은 그대로 남아요.
       </p>
       <dl className="kv nowrap">
         <dt>받은 일정</dt>
         <dd>{v ? `${fmtDateTime(v)} 업데이트` : "아직 없음"}</dd>
+        <dt>가족 비밀번호</dt>
+        <dd>{pass ? "저장됨" : "없음"}</dd>
       </dl>
-      <button className="btn" type="button" onClick={check} disabled={!!busy}>
-        {busy === "check" ? "확인 중…" : "지금 업데이트 확인"}
-      </button>
+
+      {pass ? (
+        <button className="btn" type="button" onClick={check} disabled={!!busy}>
+          {busy && !token ? busy : "지금 업데이트 확인"}
+        </button>
+      ) : (
+        <form
+          className="inline-add"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (passInput.trim().length < 8) return;
+            setPass(passInput.trim());
+            setPw(passInput.trim());
+            setPassInput("");
+            toast("가족 비밀번호를 저장했어요", "positive");
+          }}
+        >
+          <input
+            className="input"
+            type="password"
+            autoComplete="off"
+            value={passInput}
+            onChange={(e) => setPassInput(e.target.value)}
+            placeholder="가족 비밀번호 (8자 이상)"
+            aria-label="가족 비밀번호"
+          />
+          <button className="btn" type="submit" disabled={passInput.trim().length < 8}>
+            저장
+          </button>
+        </form>
+      )}
 
       {token ? (
         <>
-          <button className="btn primary" type="button" onClick={send} disabled={!!busy} style={{ minHeight: 48 }}>
-            {busy === "send" ? "보내는 중…" : "가족에게 업데이트 보내기"}
+          <button className="btn primary" type="button" onClick={send} disabled={!!busy || !pass} style={{ minHeight: 48 }}>
+            {busy || "가족에게 업데이트 보내기"}
           </button>
-          <button
-            className="btn text"
-            type="button"
-            onClick={() => {
-              setToken("");
-              setTok("");
-            }}
-          >
-            이 기기에서 관리자 토큰 지우기
-          </button>
+          {!pass && <p className="hint">보내려면 가족 비밀번호를 먼저 저장해 주세요.</p>}
         </>
       ) : (
         <details className="edit">
@@ -421,6 +445,21 @@ function FamilyShare() {
             </button>
           </div>
         </details>
+      )}
+      {(token || pass) && (
+        <button
+          className="btn text"
+          type="button"
+          onClick={() => {
+            setToken("");
+            setTok("");
+            setPass("");
+            setPw("");
+            toast("이 기기에서 비밀번호와 토큰을 지웠어요");
+          }}
+        >
+          이 기기에서 비밀번호, 토큰 지우기
+        </button>
       )}
       {dialog}
     </section>
