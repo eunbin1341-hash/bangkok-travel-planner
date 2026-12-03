@@ -1245,20 +1245,3 @@ a.chip { text-decoration: none; color: inherit; display: inline-flex; align-item
   color: var(--c-primary);
 }
 
-/* 가족 비밀번호 배너 */
-.pass-banner {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  top: calc(12px + var(--safe-t));
-  z-index: 90;
-  background: #fff;
-  border-radius: var(--r-md, 14px);
-  box-shadow: var(--shadow);
-  padding: 14px;
-  display: grid;
-  gap: 8px;
-  max-width: 480px;
-  margin: 0 auto;
-}
-.pass-banner .muted { font-size: 13px; }
