@@ -4,7 +4,9 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   IconChevronDownLine,
   IconChevronUpLine,
+  IconChevronRightLine,
   IconHorizline3VerticalLine,
+  IconMapLine,
   IconPlusLine,
 } from "@karrotmarket/react-monochrome-icon";
 import type { Activity, AppState, Candidate } from "../types";
@@ -27,6 +29,8 @@ export function ActivityCard({
   isFirst,
   isLast,
   onOpen,
+  onFocus,
+  onShowMap,
   onMove,
   onPreviewCandidate,
   onAddCandidate,
@@ -37,6 +41,8 @@ export function ActivityCard({
   isFirst: boolean;
   isLast: boolean;
   onOpen: () => void;
+  onFocus: () => void;
+  onShowMap: () => void;
   onMove: (dir: -1 | 1) => void;
   onPreviewCandidate: (c: Candidate | undefined) => void;
   onAddCandidate: (replaceId?: string) => void;
@@ -56,12 +62,23 @@ export function ActivityCard({
       id={`act-${activity.id}`}
       style={{ transform: CSS.Translate.toString(transform), transition, listStyle: "none" }}
     >
-      <div className="card" data-active={active} data-dragging={isDragging}>
+      <div
+        className="card"
+        data-active={active}
+        data-dragging={isDragging}
+        onClick={(e) => {
+          // 카드 어디를 눌러도 반응: 처음 누르면 이 일정에 집중(지도 이동), 집중된 카드를 다시 누르면 상세 열기
+          const t = e.target as HTMLElement;
+          if (t.closest(".card-side, .cands, .add-cand, .card-actions, a, input, textarea")) return;
+          if (active) onOpen();
+          else onFocus();
+        }}
+      >
         <div className="num" data-located={located} aria-label={`${num}번 일정${located ? "" : ", 위치 없음"}`}>
           {num}
         </div>
         <div>
-          <button type="button" className="card-main" onClick={onOpen} aria-label={`${activity.title} 상세 열기`}>
+          <button type="button" className="card-main" aria-label={active ? `${activity.title} 상세 열기` : `${activity.title} 지도에서 보기`}>
             <p className="card-title">{activity.title}</p>
             <div className="card-meta">
               {(activity.start || activity.end) && (
@@ -82,6 +99,16 @@ export function ActivityCard({
               {activity.candidates.length > 0 && <span className="tag brand">후보 {activity.candidates.length}곳</span>}
             </div>
           </button>
+          {active && (
+            <div className="card-actions">
+              <button className="btn ghost" type="button" onClick={onShowMap}>
+                <IconMapLine /> 지도 보기
+              </button>
+              <button className="btn primary" type="button" onClick={onOpen}>
+                상세 보기 <IconChevronRightLine />
+              </button>
+            </div>
+          )}
           {activity.candidates.length > 0 && (
             <CandidateList activity={activity} onPreview={onPreviewCandidate} onAdd={onAddCandidate} />
           )}

@@ -1283,3 +1283,10 @@ html:root[data-seed-color-mode] {
 /* 체크리스트 편집 모드 */
 .group-edit { font-size: 14px; color: var(--c-muted); min-height: 40px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
 .group-edit[aria-pressed="true"] { color: var(--c-primary); font-weight: 600; }
+
+/* 카드 전체 탭 + 집중 시 동작 버튼 */
+.card { cursor: pointer; }
+.card-side, .cands { cursor: default; }
+.card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.card-actions .btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; white-space: nowrap; padding: 0 8px; }
+.card-actions .btn svg { width: 18px; height: 18px; }

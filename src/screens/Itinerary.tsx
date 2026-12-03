@@ -137,6 +137,17 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
     document.getElementById(`act-${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const focusCard = (a: Activity) => {
+    setActiveId(a.id);
+    setPreview(undefined);
+  };
+  const showOnMap = (a: Activity) => {
+    focusCard(a);
+    setMapOpen(true);
+    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const openCard = (a: Activity) => {
     setActiveId(a.id);
     setPreview(undefined);
@@ -240,7 +251,7 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
         })}
       </div>
 
-      <div className="scroll">
+      <div className="scroll" ref={scrollRef}>
         <div className={`map-wrap${mapOpen ? "" : " collapsed"}`}>
           {mapOpen && (
             <MapView
@@ -286,6 +297,8 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
                           isFirst={i === 0}
                           isLast={i === acts.length - 1}
                           onOpen={() => openCard(a)}
+                          onFocus={() => focusCard(a)}
+                          onShowMap={() => showOnMap(a)}
                           onMove={(dir) => reorder(i, i + dir)}
                           onPreviewCandidate={(c) => {
                             setActiveId(a.id);
