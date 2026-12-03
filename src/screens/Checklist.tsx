@@ -171,6 +171,7 @@ function GroupPanel({
   onRemoveGroup: () => void;
 }) {
   const [text, setText] = useState("");
+  const [editing, setEditing] = useState(false);
   const doneCount = group.items.filter((i) => i.done).length;
   const visible = group.items.filter((i) => !hideDone || !i.done);
   return (
@@ -182,8 +183,13 @@ function GroupPanel({
             {doneCount}/{group.items.length}
           </span>
         </h3>
-        <button className="mini-btn" type="button" aria-label={`${group.title} 묶음 삭제`} onClick={onRemoveGroup}>
-          <IconTrashcanLine />
+        {editing && (
+          <button className="mini-btn" type="button" aria-label={`${group.title} 묶음 삭제`} onClick={onRemoveGroup}>
+            <IconTrashcanLine />
+          </button>
+        )}
+        <button className="group-edit" type="button" aria-pressed={editing} onClick={() => setEditing((x) => !x)}>
+          {editing ? "완료" : "편집"}
         </button>
       </div>
       {group.items.length > 0 && visible.length === 0 && <p className="muted">모두 완료했어요.</p>}
@@ -192,9 +198,11 @@ function GroupPanel({
           <div className="grow">
             <Checkbox label={i.text} checked={i.done} onCheckedChange={(v) => onToggle(i.id, !!v)} />
           </div>
-          <button className="mini-btn" type="button" aria-label={`${i.text} 삭제`} onClick={() => onRemoveItem(i.id)}>
-            <IconTrashcanLine />
-          </button>
+          {editing && (
+            <button className="mini-btn" type="button" aria-label={`${i.text} 삭제`} onClick={() => onRemoveItem(i.id)}>
+              <IconTrashcanLine />
+            </button>
+          )}
         </div>
       ))}
       <form

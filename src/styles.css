@@ -1254,3 +1254,32 @@ a.chip { text-decoration: none; color: inherit; display: inline-flex; align-item
   padding: 8px 10px;
   overflow-wrap: anywhere;
 }
+
+/* ---------- UI/UX 점검 반영 (2026-12-03) ---------- */
+/* 대비: 흰 글자를 얹는 강조색을 Airbnb 팔레트의 진한 쪽으로 (흰 글자 대비 3.5 → 4.9) */
+html:root[data-seed-color-mode] {
+  --c-primary: #e00b41;
+  --c-primary-active: #b8082f;
+  --seed-color-bg-brand-solid: #e00b41;
+  --seed-color-bg-brand-solid-pressed: #b8082f;
+  --seed-color-stroke-brand-solid: #e00b41;
+}
+.bottom-nav button { color: var(--c-muted); }
+
+/* 터치 영역: 최소 40~44px */
+.mini-btn { width: 40px; height: 40px; }
+.chip { min-height: 40px; padding: 8px 14px; }
+.mode-group button { min-height: 36px; }
+.leg a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; }
+.guide li a { display: inline-block; padding: 10px 0; }
+.kv a { display: inline-block; padding: 8px 0; }
+.seed-bottom-sheet__closeButton { min-width: 44px; min-height: 44px; }
+
+/* 작은 글자: 부모님도 읽기 쉽게 12px 이상 */
+.tag { font-size: 12px; }
+.day-tab small { font-size: 12px; }
+.seg .seg-person small { font-size: 12px; }
+
+/* 체크리스트 편집 모드 */
+.group-edit { font-size: 14px; color: var(--c-muted); min-height: 40px; padding: 0 8px; border: 0; background: none; cursor: pointer; }
+.group-edit[aria-pressed="true"] { color: var(--c-primary); font-weight: 600; }
