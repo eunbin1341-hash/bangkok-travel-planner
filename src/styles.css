@@ -247,8 +247,8 @@ select {
 /* ---------- 지도 ---------- */
 .map-wrap {
   position: relative;
-  height: 36dvh;
-  min-height: 220px;
+  height: 40dvh;
+  min-height: 240px;
   flex: none;
   background: var(--c-surface-soft);
   border-top: 1px solid var(--c-hairline-soft);
@@ -1270,7 +1270,7 @@ html:root[data-seed-color-mode] {
 .mini-btn { width: 40px; height: 40px; }
 .chip { min-height: 40px; padding: 8px 14px; }
 .mode-group button { min-height: 36px; }
-.leg a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; }
+.leg a { display: inline-flex; align-items: center; min-height: 40px; }
 .guide li a { display: inline-block; padding: 10px 0; }
 .kv a { display: inline-block; padding: 8px 0; }
 .seed-bottom-sheet__closeButton { min-width: 44px; min-height: 44px; }

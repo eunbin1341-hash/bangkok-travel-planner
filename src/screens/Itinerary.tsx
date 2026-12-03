@@ -240,21 +240,21 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
         })}
       </div>
 
-      <div className={`map-wrap${mapOpen ? "" : " collapsed"}`}>
-        {mapOpen && (
-          <MapView
-            points={points}
-            legs={mapLegs}
-            activeId={activeId}
-            onSelect={select}
-            preview={preview}
-            fitKey={day.id}
-            unlocatedCount={unlocated}
-          />
-        )}
-      </div>
-
       <div className="scroll">
+        <div className={`map-wrap${mapOpen ? "" : " collapsed"}`}>
+          {mapOpen && (
+            <MapView
+              points={points}
+              legs={mapLegs}
+              activeId={activeId}
+              onSelect={select}
+              preview={preview}
+              fitKey={day.id}
+              unlocatedCount={unlocated}
+            />
+          )}
+        </div>
+
         <div className="list">
           <div className="list-head">
             <h2>

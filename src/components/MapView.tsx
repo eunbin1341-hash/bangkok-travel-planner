@@ -59,7 +59,7 @@ export function MapView({
         mapId="DEMO_MAP_ID"
         defaultCenter={BANGKOK}
         defaultZoom={12}
-        gestureHandling="greedy"
+        gestureHandling="cooperative"
         disableDefaultUI
         clickableIcons={false}
         style={{ width: "100%", height: "100%" }}
