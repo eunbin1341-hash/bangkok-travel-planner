@@ -3,6 +3,7 @@ import type { Activity, AppState, Place } from "./types";
 import { loadState, saveState, clearState, clearPhotos } from "./lib/db";
 import { buildSeed } from "./data/seed";
 import { applyPrepaid } from "./data/prepaid";
+import { dedupeExpenses } from "./lib/share";
 import { defaultPeople } from "./data/checklist";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -68,7 +69,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (saved && isValidState(saved) && saved.seeded) {
           // 한 번만 도는 데이터 이관 (시트 사전 결제 경비 등). 바뀌면 자동 저장이 이어서 저장한다.
           const base = normalize(saved);
-          const next = applyPrepaid(base);
+          const next = dedupeExpenses(applyPrepaid(base));
           if (next !== base) skipNextSave.current = false;
           setState(next);
         } else {

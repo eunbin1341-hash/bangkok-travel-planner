@@ -401,6 +401,10 @@ function FamilyShare() {
               type="button"
               disabled={!tokenInput.trim()}
               onClick={() => {
+                if (!/^(github_pat_|ghp_)/.test(tokenInput.trim())) {
+                  toast("GitHub 토큰이 아니에요. github_pat_ 으로 시작하는 값을 붙여 넣어 주세요.", "critical");
+                  return;
+                }
                 setToken(tokenInput.trim());
                 setTok(tokenInput.trim());
                 setTokenInput("");

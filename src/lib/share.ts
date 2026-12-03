@@ -57,6 +57,19 @@ export async function syncPhotos(state: AppState): Promise<number> {
   return n;
 }
 
+/** 여행 준비 비용은 날짜가 의미 없어서(기기마다 다르게 들어갔을 수 있음) 날짜를 빼고 비교한다. */
+export const expenseSig = (e: AppState["expenses"][number]) =>
+  [e.where.trim(), e.krw, e.prep ? "prep" : e.date, e.category].join("|");
+
+/** 공유받은 지출과 내용이 같은데 이 기기에서 따로 만들어진 지출을 지운다 (예전 버전에서 생긴 중복 정리). */
+export function dedupeExpenses(s: AppState): AppState {
+  const shared = new Set(s.sharedExpenseIds ?? []);
+  if (!shared.size) return s;
+  const sigs = new Set(s.expenses.filter((e) => shared.has(e.id)).map(expenseSig));
+  const expenses = s.expenses.filter((e) => shared.has(e.id) || !sigs.has(expenseSig(e)));
+  return expenses.length === s.expenses.length ? s : { ...s, expenses };
+}
+
 /** 받은 공유본을 이 기기 데이터에 합친다. 사람별 체크리스트, 회화 즐겨찾기는 기기 것을 유지. */
 export function mergeShared(local: AppState, f: SharedFile): AppState {
   const d = f.data;
@@ -81,7 +94,9 @@ export function mergeShared(local: AppState, f: SharedFile): AppState {
   // 경비: 공유본 + 이 기기에서만 새로 등록한 지출 (이전 공유본에 있다가 빠진 건 eva 가 지운 것)
   const sharedIds = new Set(d.expenses.map((e) => e.id));
   const prevIds = new Set(local.sharedExpenseIds ?? []);
-  const mine = local.expenses.filter((e) => !sharedIds.has(e.id) && !prevIds.has(e.id));
+  // 내용이 같은 지출(기기마다 따로 만들어진 기본 경비 등)은 공유본 것 하나만 남긴다
+  const sharedSigs = new Set(d.expenses.map(expenseSig));
+  const mine = local.expenses.filter((e) => !sharedIds.has(e.id) && !prevIds.has(e.id) && !sharedSigs.has(expenseSig(e)));
   return {
     ...local,
     trip: d.trip,
