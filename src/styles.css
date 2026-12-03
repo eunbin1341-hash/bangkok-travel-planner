@@ -1245,3 +1245,12 @@ a.chip { text-decoration: none; color: inherit; display: inline-flex; align-item
   color: var(--c-primary);
 }
 
+
+.token-row { display: grid; gap: 6px; }
+.token-row code {
+  font-size: 13px;
+  background: var(--c-surface-strong);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+}

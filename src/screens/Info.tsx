@@ -2,7 +2,7 @@ import { IconChevronLeftLine } from "@karrotmarket/react-monochrome-icon";
 import type { AppState, Flight, Stay } from "../types";
 import { isValidState, useStore } from "../store";
 import { fmtDate, gmapsSearchUrl, parseYmd } from "../lib/format";
-import { useConfirm, useToast } from "../components/ui";
+import { copyText, useConfirm, useToast } from "../components/ui";
 import { getPhoto, putPhoto } from "../lib/db";
 import { fmtDateTime } from "../lib/format";
 import { getToken, publishShared, setToken, REPO } from "../lib/share";
@@ -317,6 +317,7 @@ function FamilyShare() {
   const { confirm, dialog } = useConfirm();
   const [token, setTok] = useState(getToken);
   const [tokenInput, setTokenInput] = useState("");
+  const [showToken, setShowToken] = useState(false);
   const [busy, setBusy] = useState("");
   const v = state.sharedVersion;
   const latest = useRef(state);
@@ -410,6 +411,24 @@ function FamilyShare() {
             </button>
           </div>
         </details>
+      )}
+      {token && (
+        <div className="token-row">
+          <span className="muted">관리자 토큰</span>
+          <code>{showToken ? token : `${token.slice(0, 11)}••••••${token.slice(-4)}`}</code>
+          <div className="cand-actions">
+            <button className="btn ghost" type="button" onClick={() => setShowToken((x) => !x)}>
+              {showToken ? "가리기" : "보기"}
+            </button>
+            <button
+              className="btn ghost"
+              type="button"
+              onClick={async () => toast((await copyText(token)) ? "토큰을 복사했어요. 다른 기기에 붙여 넣은 뒤 메신저 기록은 지워 주세요." : "복사하지 못했어요")}
+            >
+              복사
+            </button>
+          </div>
+        </div>
       )}
       {token && (
         <button
