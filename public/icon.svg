@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a3ff2"/>
+      <stop offset="1" stop-color="#4f86f7"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.45" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dcd8ff"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2a1a7a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2a1a7a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <ellipse cx="512" cy="842" rx="150" ry="22" fill="url(#shadow)"/>
+  <path d="M512 190 A260 260 0 0 1 696 634 L512 818 L328 634 A260 260 0 0 1 512 190 Z" fill="url(#pin)"/>
+  <g transform="translate(512 452) rotate(0)" fill="#6a4cf0" stroke="#6a4cf0" stroke-width="18" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="-24" y="-128" width="48" height="236" rx="24" stroke="none"/>
+    <path d="M-20 -22 L-146 46 L-146 70 L-20 40 Z"/>
+    <path d="M20 -22 L146 46 L146 70 L20 40 Z"/>
+    <path d="M-14 82 L-62 112 L-62 126 L-14 114 Z"/>
+    <path d="M14 82 L62 112 L62 126 L14 114 Z"/>
+  </g>
+</svg>
