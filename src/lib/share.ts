@@ -103,9 +103,13 @@ async function gh<T>(token: string, path: string, init?: RequestInit): Promise<T
     cache: "no-store",
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(init?.headers ?? {}) },
   });
-  if (res.status === 401) throw new Error("GitHub 토큰이 올바르지 않거나 만료됐어요.");
-  if (res.status === 403) throw new Error("토큰 권한이 부족해요. Contents 읽기/쓰기를 확인해 주세요.");
-  if (!res.ok && res.status !== 404) throw new Error(`GitHub 요청 실패 (${res.status})`);
+  if (!res.ok && res.status !== 404) {
+    const why = ((await res.json().catch(() => ({}))) as { message?: string }).message ?? "";
+    const step = `${init?.method ?? "GET"} ${path.split("?")[0]}`;
+    if (res.status === 401) throw new Error(`GitHub 토큰이 올바르지 않거나 만료됐어요. (${why})`);
+    if (res.status === 403) throw new Error(`토큰 권한이 부족해요: ${why} [${step}]`);
+    throw new Error(`GitHub 요청 실패 ${res.status}: ${why} [${step}]`);
+  }
   return (res.status === 404 ? undefined : await res.json()) as T;
 }
 
