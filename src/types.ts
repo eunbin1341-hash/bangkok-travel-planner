@@ -21,6 +21,8 @@ export interface Place {
   source?: PlaceSource;
   /** 자동 검색에서 Google 이 돌려준 장소 이름 (원래 이름과 다를 수 있음) */
   googleName?: string;
+  /** 장소 종류 (예: 지하철역, 쇼핑몰). Google 검색 결과에서 받은 값 */
+  kind?: string;
   /** 자동 검색에 실패함. 다시 자동 검색하지 않는다. */
   resolveFailed?: boolean;
 }

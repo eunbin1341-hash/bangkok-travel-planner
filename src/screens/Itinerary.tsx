@@ -179,8 +179,17 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
       toast(`${parseYmd(day.date).md} 일정에 추가했어요`, "positive");
       setTimeout(() => document.getElementById(`act-${a.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
     } else if (pick.mode === "place") {
-      update((d) => mutateActivity(d, pick.activityId, (a) => void (a.place = place)));
-      toast("장소를 바꿨어요");
+      // 후보가 있는 일정은 지금 대표로 보이는 후보의 장소를 바꾼다
+      update((d) =>
+        mutateActivity(d, pick.activityId, (a) => {
+          const sel = a.candidates.find((c) => c.id === a.selectedCandidateId) ?? a.candidates[0];
+          if (sel) {
+            sel.place = place;
+            a.selectedCandidateId = sel.id;
+          } else a.place = place;
+        }),
+      );
+      toast("장소를 바꿨어요", "positive");
     } else {
       update((d) =>
         mutateActivity(d, pick.activityId, (a) => {

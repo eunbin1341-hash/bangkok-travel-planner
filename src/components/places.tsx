@@ -15,7 +15,7 @@ export function usePlacesSearch() {
     if (!lib) throw new Error("장소 검색을 아직 불러오는 중이에요.");
     const { places } = await lib.Place.searchByText({
       textQuery,
-      fields: ["id", "displayName", "formattedAddress", "location", "googleMapsURI", "websiteURI"],
+      fields: ["id", "displayName", "formattedAddress", "location", "googleMapsURI", "websiteURI", "primaryTypeDisplayName"],
       locationBias: BANGKOK,
       language: "ko",
       region: "th",
@@ -31,6 +31,7 @@ export function usePlacesSearch() {
         lng: p.location!.lng(),
         mapsUrl: p.googleMapsURI ?? undefined,
         website: p.websiteURI ?? undefined,
+        kind: p.primaryTypeDisplayName ?? undefined,
         source: "picked" as const,
       }));
   };
@@ -143,7 +144,7 @@ export function PlaceSearchSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={title} description="방콕 주변 장소를 우선으로 찾아요">
+    <Sheet open={open} onClose={onClose} title={title} description="Google 지도 검색 결과예요. 방콕 근처를 먼저 보여 줘요.">
       <form onSubmit={run} className="inline-add" style={{ marginTop: 0 }}>
         <input
           className="input"
@@ -170,7 +171,10 @@ export function PlaceSearchSheet({
                 onClose();
               }}
             >
-              <b>{r.name}</b>
+              <b>
+                {r.name}
+                {r.kind && <span className="tag" style={{ marginLeft: 6, verticalAlign: "middle" }}>{r.kind}</span>}
+              </b>
               <span>{r.address}</span>
             </button>
           </li>
