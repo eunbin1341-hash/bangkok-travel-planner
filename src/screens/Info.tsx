@@ -4,6 +4,7 @@ import { isValidState, useStore } from "../store";
 import { fmtDate, gmapsSearchUrl, parseYmd } from "../lib/format";
 import { copyText, useConfirm, useToast } from "../components/ui";
 import { getPhoto, putPhoto } from "../lib/db";
+import { TimeField } from "../components/TimeField";
 import { fmtDateTime } from "../lib/format";
 import { getToken, publishShared, setToken, REPO } from "../lib/share";
 import { syncNow, type SyncResult } from "../components/SharedSync";
@@ -213,14 +214,10 @@ function FlightCard({ f, onChange }: { f: Flight; onChange: (p: Partial<Flight>)
             <Field label="항공사" value={f.airline} onChange={(v) => onChange({ airline: v })} />
             <Field label="편명" value={f.flightNo} onChange={(v) => onChange({ flightNo: v })} />
           </div>
-          <div className="row2">
-            <Field label="출발일" type="date" value={f.departDate} onChange={(v) => onChange({ departDate: v })} />
-            <Field label="출발 시각 (현지)" type="time" value={f.departTime} onChange={(v) => onChange({ departTime: v })} />
-          </div>
-          <div className="row2">
-            <Field label="도착일" type="date" value={f.arriveDate} onChange={(v) => onChange({ arriveDate: v })} />
-            <Field label="도착 시각 (현지)" type="time" value={f.arriveTime} onChange={(v) => onChange({ arriveTime: v })} />
-          </div>
+          <Field label="출발일" type="date" value={f.departDate} onChange={(v) => onChange({ departDate: v })} />
+          <TimeField label="출발 시각 (현지)" value={f.departTime} onChange={(v) => onChange({ departTime: v })} />
+          <Field label="도착일" type="date" value={f.arriveDate} onChange={(v) => onChange({ arriveDate: v })} />
+          <TimeField label="도착 시각 (현지)" value={f.arriveTime} onChange={(v) => onChange({ arriveTime: v })} />
           <Field label="항공권 번호" value={f.ticketNo} onChange={(v) => onChange({ ticketNo: v })} />
           <Field label="탑승객" value={f.passengers} onChange={(v) => onChange({ passengers: v })} placeholder="이름만 (여권 정보는 넣지 마세요)" />
           <Field label="수하물" value={f.baggage} onChange={(v) => onChange({ baggage: v })} placeholder="예: 위탁 15kg" />

@@ -68,3 +68,11 @@ export function directionsUrl(
   const tm = mode === "WALK" ? "walking" : mode === "TRANSIT" ? "transit" : "driving";
   return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(loc(from))}&destination=${encodeURIComponent(loc(to))}&travelmode=${tm}`;
 }
+
+/** "15:30" → "오후 3:30" */
+export function fmtTime(v: string) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v);
+  if (!m) return v;
+  const h = Number(m[1]);
+  return `${h < 12 ? "오전" : "오후"} ${h % 12 === 0 ? 12 : h % 12}:${m[2]}`;
+}

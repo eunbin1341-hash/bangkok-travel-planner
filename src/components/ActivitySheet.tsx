@@ -9,6 +9,7 @@ import { mutateActivity } from "./ActivityCard";
 import { catLabel, type ExpenseDraft } from "./ExpenseSheet";
 import { Sheet, useConfirm, useToast } from "./ui";
 import { PhotoSection } from "./Photos";
+import { TimeField } from "./TimeField";
 import { deletePhoto } from "../lib/db";
 
 export function ActivitySheet({
@@ -168,16 +169,8 @@ export function ActivitySheet({
                   <span>일정명</span>
                   <input className="input" value={a.title} onChange={(e) => set((x) => void (x.title = e.target.value))} />
                 </label>
-                <div className="row2">
-                  <label className="field">
-                    <span>시작</span>
-                    <input className="input" type="time" value={a.start} onChange={(e) => set((x) => void (x.start = e.target.value))} />
-                  </label>
-                  <label className="field">
-                    <span>종료</span>
-                    <input className="input" type="time" value={a.end} onChange={(e) => set((x) => void (x.end = e.target.value))} />
-                  </label>
-                </div>
+                <TimeField label="시작" value={a.start} onChange={(v) => set((x) => void (x.start = v))} />
+                <TimeField label="종료" value={a.end} onChange={(v) => set((x) => void (x.end = v))} />
                 <dl className="kv">
                   <dt>방문 날짜</dt>
                   <dd>{found && fmtDate(found.day.date)}</dd>

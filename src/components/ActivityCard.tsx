@@ -11,7 +11,7 @@ import {
 } from "@karrotmarket/react-monochrome-icon";
 import type { Activity, AppState, Candidate } from "../types";
 import { hasCoords, repPlace, useStore } from "../store";
-import { placeMapsUrl } from "../lib/format";
+import { fmtTime, placeMapsUrl } from "../lib/format";
 import { MAPS_KEY } from "../lib/routes";
 import { useConfirm } from "./ui";
 
@@ -83,8 +83,8 @@ export function ActivityCard({
             <div className="card-meta">
               {(activity.start || activity.end) && (
                 <span className="time">
-                  {activity.start}
-                  {activity.end ? ` ~ ${activity.end}` : activity.start ? " ~" : ""}
+                  {fmtTime(activity.start)}
+                  {activity.end ? ` ~ ${fmtTime(activity.end)}` : activity.start ? " ~" : ""}
                 </span>
               )}
               {place && <span>{selected ? `대표: ${place.name}` : place.name}</span>}
