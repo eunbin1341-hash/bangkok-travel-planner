@@ -148,6 +148,27 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // 다른 날짜로 옮기기: 시작 시간이 있으면 그 날 시간 순서에 맞춰 끼우고, 없으면 맨 뒤에 둔다
+  const moveToDay = (activityId: string, targetDayId: string) => {
+    const targetIdx = state.days.findIndex((d) => d.id === targetDayId);
+    update((d) => {
+      const from = d.days.find((x) => x.activities.some((a) => a.id === activityId));
+      const to = d.days.find((x) => x.id === targetDayId);
+      if (!from || !to || from === to) return;
+      const a = from.activities.find((x) => x.id === activityId)!;
+      from.activities = from.activities.filter((x) => x.id !== activityId);
+      const at = a.start ? to.activities.findIndex((x) => x.start && x.start > a.start) : -1;
+      if (at >= 0) to.activities.splice(at, 0, a);
+      else to.activities.push(a);
+    });
+    setSheetId(undefined);
+    setDayId(targetDayId);
+    setActiveId(activityId);
+    const p = parseYmd(state.days[targetIdx].date);
+    toast(`Day ${targetIdx + 1} (${p.md} ${p.dow})로 옮겼어요`, "positive");
+    setTimeout(() => document.getElementById(`act-${activityId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+  };
+
   const openCard = (a: Activity) => {
     setActiveId(a.id);
     setPreview(undefined);
@@ -338,6 +359,7 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
         onChangePlace={(id) => setPick({ mode: "place", activityId: id })}
         onAddCandidate={(id) => setPick({ mode: "cand", activityId: id })}
         onAddExpense={(d) => setExpenseDraft(d)}
+        onMoveDay={moveToDay}
       />
       <PlaceSearchSheet
         open={!!pick}

@@ -19,6 +19,7 @@ export function ActivitySheet({
   onChangePlace,
   onAddCandidate,
   onAddExpense,
+  onMoveDay,
 }: {
   activityId?: string;
   num: number;
@@ -26,6 +27,7 @@ export function ActivitySheet({
   onChangePlace: (id: string) => void;
   onAddCandidate: (id: string) => void;
   onAddExpense: (d: ExpenseDraft) => void;
+  onMoveDay: (activityId: string, dayId: string) => void;
 }) {
   const { state, update, saveStatus } = useStore();
   const toast = useToast();
@@ -171,9 +173,21 @@ export function ActivitySheet({
                 </label>
                 <TimeField label="시작" value={a.start} onChange={(v) => set((x) => void (x.start = v))} />
                 <TimeField label="종료" value={a.end} onChange={(v) => set((x) => void (x.end = v))} />
+                <label className="field">
+                  <span>날짜 (바꾸면 그 날짜로 옮겨져요)</span>
+                  <select
+                    className="select"
+                    value={found?.day.id ?? ""}
+                    onChange={(e) => e.target.value !== found?.day.id && onMoveDay(a.id, e.target.value)}
+                  >
+                    {state.days.map((d, i) => (
+                      <option key={d.id} value={d.id}>
+                        Day {i + 1}, {fmtDate(d.date)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <dl className="kv">
-                  <dt>방문 날짜</dt>
-                  <dd>{found && fmtDate(found.day.date)}</dd>
                   <dt>일정 순번</dt>
                   <dd>{num}번째</dd>
                   <dt>예상 체류</dt>
