@@ -1299,3 +1299,5 @@ html:root[data-seed-color-mode] {
 .time-row .select { min-height: 46px; padding: 10px 8px; font-size: 16px; }
 .time-clear { width: 40px; height: 40px; border: 0; background: none; color: var(--c-muted); font-size: 16px; cursor: pointer; border-radius: var(--r-full); }
 .time-clear svg { width: 18px; height: 18px; }
+
+.empty .empty-del { display: flex; margin: 16px auto 0; }

@@ -22,7 +22,7 @@ import { ActivityCard, mutateActivity } from "../components/ActivityCard";
 import { ActivitySheet } from "../components/ActivitySheet";
 import { PlaceSearchSheet, useAutoResolve } from "../components/places";
 import { ExpenseSheet, type ExpenseDraft } from "../components/ExpenseSheet";
-import { useToast } from "../components/ui";
+import { useConfirm, useToast } from "../components/ui";
 
 type PickTarget =
   | { mode: "new" }
@@ -46,6 +46,7 @@ interface LegInfo {
 export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
   const { state, update, saveStatus } = useStore();
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   const [dayId, setDayId] = useState(() => {
     // 여행 중이면 오늘 날짜, 아니면 1일차
     const today = new Date();
@@ -160,6 +161,7 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
       const at = a.start ? to.activities.findIndex((x) => x.start && x.start > a.start) : -1;
       if (at >= 0) to.activities.splice(at, 0, a);
       else to.activities.push(a);
+      for (const e of d.expenses) if (e.activityId === activityId && !e.prep) e.date = to.date;
     });
     setSheetId(undefined);
     setDayId(targetDayId);
@@ -230,6 +232,26 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
       );
       toast(pick.replaceId ? "후보 장소를 바꿨어요" : "후보를 추가했어요");
     }
+  };
+
+  const dayIdx = state.days.findIndex((d) => d.id === day.id);
+  const canDeleteDay = acts.length === 0 && state.days.length > 1 && (dayIdx === 0 || dayIdx === state.days.length - 1);
+  const deleteDay = async () => {
+    const p = parseYmd(day.date);
+    if (!(await confirm(`Day ${dayIdx + 1} (${p.md} ${p.dow})를 지울까요?`, "일정이 없는 날짜라 여행 기간에서 빠져요.", "지우기"))) return;
+    const removedId = day.id;
+    update((d) => {
+      d.days = d.days.filter((x) => x.id !== removedId);
+      d.trip.startDate = d.days[0].date;
+      d.trip.endDate = d.days[d.days.length - 1].date;
+      if (d.trip.homeArrivalDate > d.trip.endDate) d.trip.homeArrivalDate = d.trip.endDate;
+      const dateOf = new Map(d.days.flatMap((x) => x.activities.map((a) => [a.id, x.date] as const)));
+      for (const e of d.expenses) if (!e.prep && e.activityId && dateOf.has(e.activityId)) e.date = dateOf.get(e.activityId)!;
+    });
+    const next = state.days[dayIdx === 0 ? 1 : dayIdx - 1];
+    setDayId(next.id);
+    setActiveId(undefined);
+    toast("날짜를 지웠어요", "positive");
   };
 
   const sheetNum = sheetId ? acts.findIndex((a) => a.id === sheetId) + 1 : 0;
@@ -308,6 +330,11 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
             <div className="empty">
               <b>아직 일정이 없어요</b>
               아래 장소 추가 버튼으로 가고 싶은 곳을 검색해 넣어 보세요.
+              {canDeleteDay && (
+                <button className="btn ghost danger empty-del" type="button" onClick={deleteDay}>
+                  이 날짜 지우기
+                </button>
+              )}
             </div>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} modifiers={[restrictToVerticalAxis]}>
@@ -369,6 +396,7 @@ export function Itinerary({ onOpenInfo }: { onOpenInfo: () => void }) {
         allowNameOnly
       />
       <ExpenseSheet draft={expenseDraft} onClose={() => setExpenseDraft(null)} />
+      {dialog}
     </div>
   );
 }
